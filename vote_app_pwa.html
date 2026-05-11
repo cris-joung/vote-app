@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="투표시스템">
+<meta name="theme-color" content="#378ADD">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="투표시스템">
+<title>투표 시스템</title>
+
+<!-- PWA 매니페스트 (인라인) -->
+<script>
+const manifest = {
+  name: "교회 투표 시스템",
+  short_name: "투표시스템",
+  description: "찬반 및 선택형 투표 앱",
+  start_url: "./",
+  display: "standalone",
+  background_color: "#f5f5f0",
+  theme_color: "#378ADD",
+  orientation: "portrait",
+  icons: [
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23378ADD'/%3E%3Ctext x='96' y='130' font-size='100' text-anchor='middle'%3E🗳%3C/text%3E%3C/svg%3E", sizes: "192x192", type: "image/svg+xml" },
+    { src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%23378ADD'/%3E%3Ctext x='256' y='360' font-size='280' text-anchor='middle'%3E🗳%3C/text%3E%3C/svg%3E", sizes: "512x512", type: "image/svg+xml" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+const manifestURL = URL.createObjectURL(blob);
+document.write(`<link rel="manifest" href="${manifestURL}">`);
+</script>
+
+<!-- Apple 터치 아이콘 -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23378ADD'/%3E%3Ctext x='96' y='130' font-size='100' text-anchor='middle'%3E🗳%3C/text%3E%3C/svg%3E">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{min-height:100%;background:#f5f5f0;font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#1a1a18;}
+.wrap{max-width:440px;margin:0 auto;padding:14px 12px 80px;}
+.card{background:#fff;border:0.5px solid rgba(0,0,0,.1);border-radius:14px;padding:18px;margin-bottom:14px;}
+.sec{font-size:11px;font-weight:600;color:#888;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px;}
+input,select,textarea{display:block;width:100%;padding:13px 14px;border:1px solid #d0cfc8;border-radius:10px;font-size:16px;background:#f5f5f0;color:#1a1a18;margin-bottom:10px;-webkit-appearance:none;font-family:inherit;}
+input:focus,select:focus,textarea:focus{outline:none;box-shadow:0 0 0 3px rgba(55,138,221,.2);border-color:#378ADD;}
+textarea{resize:none;min-height:72px;line-height:1.5;}
+.btn{display:block;width:100%;padding:15px;border-radius:12px;border:1px solid #d0cfc8;background:#fff;color:#1a1a18;font-size:15px;font-weight:600;cursor:pointer;text-align:center;margin-bottom:10px;}
+.btn:last-child{margin-bottom:0;}
+.btn:active{opacity:.7;}
+.btn-blue{background:#E6F1FB;border-color:#378ADD;color:#0C447C;}
+.btn-green{background:#E1F5EE;border-color:#1D9E75;color:#085041;}
+.btn-red{background:#FCEBEB;border-color:#E24B4A;color:#791F1F;}
+.btn-amber{background:#FAEEDA;border-color:#EF9F27;color:#633806;}
+.btn-purple{background:#EEEDFE;border-color:#7F77DD;color:#3C3489;}
+.btn-gray{background:#f5f5f0;color:#666;border-color:#d0cfc8;}
+.btn-ghost{background:transparent;color:#888;border-color:transparent;font-size:14px;}
+.btn-sm{padding:8px 13px;font-size:13px;width:auto;display:inline-block;margin-bottom:0;}
+.btn-row{display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap;}
+.btn-row .btn{margin-bottom:0;flex:1;}
+/* 홈 */
+.home-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+.hcard{background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:24px 12px;text-align:center;cursor:pointer;transition:transform .1s;}
+.hcard:active{transform:scale(.97);}
+.hcard-icon{font-size:36px;margin-bottom:10px;}
+.hcard-title{font-size:16px;font-weight:600;color:#1a1a18;margin-bottom:4px;}
+.hcard-desc{font-size:12px;color:#888;line-height:1.5;}
+/* 네비 */
+.nav{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.nav-back{padding:9px 14px;font-size:14px;border-radius:10px;border:1px solid #d0cfc8;background:#f5f5f0;color:#555;cursor:pointer;font-weight:500;}
+.nav-back:active{opacity:.7;}
+.nav-title{flex:1;font-size:17px;font-weight:600;color:#1a1a18;}
+.nav-badge{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:600;}
+.nb-blue{background:#E6F1FB;color:#0C447C;}
+.nb-green{background:#E1F5EE;color:#085041;}
+/* 탭 */
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#ebebeb;border-radius:12px;padding:4px;margin-bottom:14px;}
+.tab{padding:9px 4px;text-align:center;font-size:12px;font-weight:600;border-radius:9px;border:none;background:transparent;color:#888;cursor:pointer;}
+.tab.on{background:#fff;color:#1a1a18;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+/* 타입/조건 토글 */
+.type-row,.cond-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.ttype,.cond-btn{padding:12px 8px;text-align:center;font-size:13px;font-weight:600;border-radius:10px;border:1px solid #d0cfc8;background:#f5f5f0;color:#888;cursor:pointer;line-height:1.4;}
+.ttype.on{background:#E6F1FB;border-color:#378ADD;color:#0C447C;}
+.cond-btn.on{background:#EEEDFE;border-color:#7F77DD;color:#3C3489;}
+/* 리스트 */
+.list{display:flex;flex-direction:column;gap:8px;}
+.li{display:flex;align-items:flex-start;gap:10px;padding:13px;border-radius:12px;border:1px solid rgba(0,0,0,.08);background:#f9f9f6;}
+.li.click{cursor:pointer;}
+.li.click:active{background:#f0f0eb;}
+.li.sel{border-color:#378ADD;background:#E6F1FB;}
+.li.sel .it{color:#0C447C;}
+.av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.av-b{background:#B5D4F4;color:#0C447C;}
+.av-t{background:#9FE1CB;color:#085041;}
+.av-arc{background:#EEEDFE;color:#3C3489;}
+.it{flex:1;font-size:14px;color:#1a1a18;line-height:1.4;font-weight:500;}
+.isub{font-size:12px;color:#888;margin-top:3px;}
+.ibadge-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;}
+.del{background:none;border:none;cursor:pointer;color:#aaa;font-size:22px;padding:2px 6px;line-height:1;border-radius:8px;flex-shrink:0;}
+.del:active{background:#FCEBEB;color:#A32D2D;}
+/* 배지 */
+.badge{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600;white-space:nowrap;}
+.bg{background:#f0f0eb;color:#888;}
+.bb{background:#E6F1FB;color:#0C447C;}
+.bgr{background:#E1F5EE;color:#085041;}
+.brr{background:#FCEBEB;color:#791F1F;}
+.bpurp{background:#EEEDFE;color:#3C3489;}
+.barc{background:#FAEEDA;color:#633806;}
+.bdraft{background:#ebebeb;color:#555;}
+.bvoting{background:#E6F1FB;color:#0C447C;}
+.bfail{background:#FCEBEB;color:#791F1F;}
+.bpass{background:#E1F5EE;color:#085041;}
+.round-badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:20px;background:#E6F1FB;color:#0C447C;font-weight:600;}
+/* 투표 버튼 */
+.vote-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.vbtn{padding:22px 8px;border-radius:14px;border:2px solid;font-size:17px;font-weight:700;cursor:pointer;text-align:center;}
+.vbtn:active{opacity:.8;}
+.vbtn-yes{border-color:#1D9E75;background:#E1F5EE;color:#085041;}
+.vbtn-yes.voted{background:#1D9E75;color:#fff;}
+.vbtn-no{border-color:#E24B4A;background:#FCEBEB;color:#791F1F;}
+.vbtn-no.voted{background:#E24B4A;color:#fff;}
+.opt-list{display:flex;flex-direction:column;gap:9px;margin-bottom:12px;}
+.obtn{padding:15px 16px;border-radius:0 12px 12px 0;border:1.5px solid #d0cfc8;background:#f5f5f0;color:#1a1a18;font-size:14px;font-weight:600;cursor:pointer;text-align:left;}
+.obtn:active{opacity:.8;}
+.obtn.voted{background:#7F77DD;border-color:#534AB7;color:#fff;}
+/* 막대 */
+.bar{margin-bottom:10px;}
+.bar-hd{display:flex;justify-content:space-between;font-size:12px;color:#888;margin-bottom:4px;font-weight:500;}
+.bar-track{height:10px;border-radius:10px;background:#ebebeb;overflow:hidden;position:relative;}
+.bar-fill{height:100%;border-radius:10px;transition:width .5s ease;}
+.bar-threshold{position:absolute;top:-2px;height:calc(100%+4px);width:2px;background:#E24B4A;opacity:.6;z-index:1;}
+/* 통계 */
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0;}
+.stat{text-align:center;padding:12px 8px;background:#f5f5f0;border-radius:12px;}
+.stat-v{font-size:22px;font-weight:700;color:#1a1a18;}
+.stat-l{font-size:11px;color:#888;margin-top:2px;}
+/* 가결/부결 */
+.verdict-box{border-radius:12px;padding:14px;margin-bottom:12px;text-align:center;}
+.verdict-pass{background:#E1F5EE;border:1.5px solid #1D9E75;}
+.verdict-fail{background:#FCEBEB;border:1.5px solid #E24B4A;}
+.verdict-title{font-size:17px;font-weight:700;margin-bottom:3px;}
+.verdict-sub{font-size:12px;color:#666;}
+/* 검색 */
+.sw{position:relative;margin-bottom:10px;}
+.sw input{padding-left:42px;margin-bottom:0;}
+.si{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#aaa;font-size:16px;pointer-events:none;}
+.sc{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#aaa;font-size:22px;cursor:pointer;line-height:1;}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px;}
+.chip{padding:7px 13px;border-radius:20px;border:1px solid #d0cfc8;background:#f5f5f0;font-size:12px;color:#888;cursor:pointer;font-weight:500;}
+.chip.on{background:#E6F1FB;border-color:#378ADD;color:#0C447C;font-weight:700;}
+.chip:active{opacity:.7;}
+.ri{font-size:12px;color:#888;padding:7px 11px;background:#f5f5f0;border-radius:10px;margin-bottom:9px;}
+.ri strong{color:#1a1a18;}
+/* 알림 */
+.info{font-size:14px;color:#0C447C;background:#E6F1FB;border-radius:12px;padding:12px 14px;margin-bottom:12px;}
+.ok{font-size:14px;color:#085041;background:#E1F5EE;border-radius:12px;padding:12px 14px;margin-bottom:12px;}
+.err{font-size:14px;color:#791F1F;background:#FCEBEB;border-radius:12px;padding:12px 14px;margin-bottom:12px;}
+.warn{font-size:14px;color:#633806;background:#FAEEDA;border-radius:12px;padding:12px 14px;margin-bottom:12px;}
+.arc-card{background:#fff;border:1px solid #EF9F27;border-radius:14px;padding:18px;margin-bottom:14px;}
+.voter-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;}
+.voter-table th{text-align:left;padding:8px;border-bottom:1px solid #ebebeb;color:#888;font-weight:600;font-size:12px;}
+.voter-table td{padding:10px 8px;border-bottom:1px solid #f0f0eb;color:#1a1a18;}
+.voter-table tr:last-child td{border-bottom:none;}
+.empty{text-align:center;padding:24px;color:#aaa;font-size:14px;}
+.hl{background:#FFF176;color:#33300A;border-radius:3px;padding:0 2px;}
+.divider{height:1px;background:#f0f0eb;margin:14px 0;}
+/* 로딩 */
+#loading{position:fixed;inset:0;background:#f5f5f0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:16px;}
+.spinner{width:40px;height:40px;border:3px solid #d0cfc8;border-top-color:#378ADD;border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+/* 실시간 표시 */
+.sync-bar{display:flex;align-items:center;font-size:12px;color:#888;padding:8px 12px;background:#f5f5f0;border-radius:10px;margin-bottom:12px;gap:6px;}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#1D9E75;animation:pulse 2s infinite;flex-shrink:0;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+/* PWA 설치 배너 */
+#install-banner{display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e0e0d8;padding:14px 16px;z-index:1000;box-shadow:0 -4px 20px rgba(0,0,0,.1);}
+.install-inner{max-width:440px;margin:0 auto;display:flex;align-items:center;gap:12px;}
+.install-icon{font-size:28px;flex-shrink:0;}
+.install-text{flex:1;}
+.install-title{font-size:14px;font-weight:600;color:#1a1a18;margin-bottom:2px;}
+.install-desc{font-size:12px;color:#888;}
+.install-btns{display:flex;gap:8px;flex-shrink:0;}
+.install-btn{padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;border:none;}
+.install-btn-ok{background:#378ADD;color:#fff;}
+.install-btn-no{background:#f5f5f0;color:#888;}
+/* 투표자 인증 유지 표시 */
+.voter-saved-banner{background:#E1F5EE;border:1px solid #1D9E75;border-radius:12px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.voter-saved-banner .icon{font-size:20px;}
+.voter-saved-info{flex:1;}
+.voter-saved-name{font-size:14px;font-weight:600;color:#085041;}
+.voter-saved-sub{font-size:12px;color:#3B7A5F;margin-top:2px;}
+.home-title{text-align:center;padding:24px 0 20px;}
+.home-title h1{font-size:22px;font-weight:700;color:#1a1a18;margin-bottom:5px;}
+.home-title p{font-size:14px;color:#888;}
+</style>
+</head>
+<body>
+
+<!-- 로딩 화면 -->
+<div id="loading">
+  <div style="font-size:48px;margin-bottom:4px;">🗳</div>
+  <div class="spinner"></div>
+  <div style="font-size:14px;color:#888;font-weight:500;">투표 시스템 로딩 중...</div>
+</div>
+
+<!-- PWA 설치 배너 -->
+<div id="install-banner">
+  <div class="install-inner">
+    <div class="install-icon">🗳</div>
+    <div class="install-text">
+      <div class="install-title">홈 화면에 앱 추가</div>
+      <div class="install-desc">아이콘을 눌러 바로 실행하세요</div>
+    </div>
+    <div class="install-btns">
+      <button class="install-btn install-btn-ok" onclick="installApp()">설치</button>
+      <button class="install-btn install-btn-no" onclick="dismissInstall()">나중에</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="display:none;"></div>
+
+<script type="module">
+import { initializeApp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, update, remove, onValue, push }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ── Firebase 설정 ────────────────────────────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyCpnzt-LuMpd_dk4-hTtLPw7xKw5rqqTUk",
+  authDomain: "church-voting-system-496d6.firebaseapp.com",
+  databaseURL: "https://church-voting-system-496d6-default-rtdb.firebaseio.com",
+  projectId: "church-voting-system-496d6",
+  storageBucket: "church-voting-system-496d6.firebasestorage.app",
+  messagingSenderId: "688249935096",
+  appId: "1:688249935096:web:6c3bfac400f837d58cd70d"
+};
+const fbApp = initializeApp(firebaseConfig);
+const db = getDatabase(fbApp);
+
+// ── DB 경로 ───────────────────────────────────────────
+const D = {
+  agendas:     ()=>ref(db,'agendas'),
+  agenda:      k=>ref(db,`agendas/${k}`),
+  archived:    ()=>ref(db,'archived'),
+  parts:       ()=>ref(db,'participants'),
+  part:        k=>ref(db,`participants/${k}`),
+  votes:       ()=>ref(db,'votes'),
+  aVotes:      a=>ref(db,`votes/${a}`),
+  vote:        (a,p)=>ref(db,`votes/${a}/${p}`),
+  abstains:    ()=>ref(db,'abstains'),
+  aAbs:        a=>ref(db,`abstains/${a}`),
+  abstain:     (a,p)=>ref(db,`abstains/${a}/${p}`),
+  adminPw:     ()=>ref(db,'adminPw'),
+};
+
+// ── 실시간 상태 ──────────────────────────────────────
+let S = { agendas:{}, archived:{}, participants:{}, votes:{}, abstains:{}, adminPw:'' };
+
+// ── UI 상태 ──────────────────────────────────────────
+let screen='home', adminTab='agenda', voteType='yn', newCond='majority';
+let selAId=null, voter=null, adminIn=false;
+let srchA='', filtA='all', srchB='', filtB='all';
+let detailId=null, editId=null;
+
+// ── localStorage 키 ──────────────────────────────────
+const LS_VOTER = 'vote_saved_voter';   // 투표자 인증 저장
+const LS_ADMIN = 'vote_admin_session'; // 운영자 세션 (탭 세션만)
+
+// ── 투표자 인증 영구 저장/복원 ──────────────────────
+function saveVoter(v) {
+  // 이름, 폰, 생년월일, key를 localStorage에 저장 → 앱 재실행 시 자동 로그인
+  localStorage.setItem(LS_VOTER, JSON.stringify({ name:v.name, phone:v.phone, birth:v.birth, _key:v._key }));
+}
+function loadSavedVoter() {
+  try { return JSON.parse(localStorage.getItem(LS_VOTER)||'null'); } catch(e){ return null; }
+}
+function clearSavedVoter() {
+  localStorage.removeItem(LS_VOTER);
+}
+
+const $ = id => document.getElementById(id);
+const R = () => { $('app').innerHTML = render(); bind(); };
+
+// ── Firebase 리스너 ──────────────────────────────────
+function initListeners() {
+  onValue(D.agendas(),  s=>{ S.agendas=s.val()||{};      safeR(); });
+  onValue(D.archived(), s=>{ S.archived=s.val()||{};     safeR(); });
+  onValue(D.parts(),    s=>{ S.participants=s.val()||{};  safeR(); verifySavedVoter(); });
+  onValue(D.votes(),    s=>{ S.votes=s.val()||{};         safeR(); });
+  onValue(D.abstains(), s=>{ S.abstains=s.val()||{};      safeR(); });
+  onValue(D.adminPw(),  s=>{ S.adminPw=s.val()||''; });
+}
+
+function safeR() {
+  const skip = ['home','admin-setup','admin-login','voter-login'];
+  if (!skip.includes(screen)) R();
+}
+
+// 저장된 투표자 검증 (참여자 목록 변경 시 재확인)
+function verifySavedVoter() {
+  const saved = loadSavedVoter();
+  if (!saved) return;
+  const found = toArr(S.participants).find(p=>p._key===saved._key&&p.phone===saved.phone);
+  if (!found) {
+    // 참여자 목록에서 삭제된 경우 저장 정보 초기화
+    clearSavedVoter();
+    if (screen==='voter') { voter=null; screen='home'; R(); }
+  }
+}
+
+// ── 헬퍼 ─────────────────────────────────────────────
+const toArr = obj => obj ? Object.entries(obj).map(([k,v])=>({...v,_key:k})) : [];
+const ini   = n => (n||'').slice(0,2);
+const acted = (aid,pid) => S.votes[aid]?.[pid]!==undefined || S.abstains[aid]?.[pid]===true;
+const pct   = (n,t) => t===0?0:Math.round(n/t*100);
+
+function tally(a) {
+  const k=a._key, av=S.votes[k]||{}, aa=S.abstains[k]||{};
+  if (a.type==='yn') {
+    const yes=Object.values(av).filter(x=>x==='yes').length;
+    const no=Object.values(av).filter(x=>x==='no').length;
+    return {yes,no,total:yes+no,absCount:Object.keys(aa).length};
+  }
+  const counts=(a.opts||[]).map((_,i)=>Object.values(av).filter(x=>x===i).length);
+  return {counts,total:counts.reduce((s,c)=>s+c,0),absCount:Object.keys(aa).length};
+}
+function tallyArc(a) {
+  const av=a.savedVotes||{}, aa=a.savedAbstains||{};
+  if (a.type==='yn') {
+    const yes=Object.values(av).filter(x=>x==='yes').length;
+    const no=Object.values(av).filter(x=>x==='no').length;
+    return {yes,no,total:yes+no,absCount:Object.keys(aa).length};
+  }
+  const counts=(a.opts||[]).map((_,i)=>Object.values(av).filter(x=>x===i).length);
+  return {counts,total:counts.reduce((s,c)=>s+c,0),absCount:Object.keys(aa).length};
+}
+function verdict(a,t) {
+  if (a.type!=='yn') return null;
+  const thresh=a.condition==='two-thirds'?(2/3):0.5;
+  const label=a.condition==='two-thirds'?'2/3 이상':'과반수(50%) 이상';
+  const ratio=t.total===0?0:t.yes/t.total;
+  return {pass:ratio>=thresh&&t.total>0,ratio,thresh,label};
+}
+function hl(text,q) {
+  if (!q||!text) return text||'';
+  const e=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return text.replace(new RegExp(e,'gi'),m=>`<span class="hl">${m}</span>`);
+}
+function applyFilter(arr,srch,filt,isArc) {
+  return arr.filter(a=>{
+    const ms=!srch||(a.title||'').toLowerCase().includes(srch.toLowerCase())||(a.opts||[]).some(o=>o.toLowerCase().includes(srch.toLowerCase()));
+    const t=isArc?tallyArc(a):tally(a);
+    const tot=t.total+t.absCount;
+    const mf=filt==='all'?true:filt==='yn'?a.type==='yn':filt==='opt'?a.type==='opt':filt==='voted'?tot>0:filt==='notVoted'?tot===0:true;
+    return ms&&mf;
+  });
+}
+function nowStr() {
+  const d=new Date();
+  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+function sBadge(a) {
+  if (a.status==='draft')  return '<span class="badge bdraft">초안</span>';
+  if (a.status==='open')   return '<span class="badge bvoting">투표중</span>';
+  if (a.status==='revote') return '<span class="badge barc">재투표 대기</span>';
+  if (a.status==='closed') {
+    const v=verdict(a,tally(a));
+    if (!v) return '<span class="badge bg">마감</span>';
+    return v.pass?'<span class="badge bpass">가결</span>':'<span class="badge bfail">부결</span>';
+  }
+  return '';
+}
+const syncBar = () => `<div class="sync-bar"><span class="sync-dot"></span>실시간 동기화 중</div>`;
+
+// ── 메인 렌더 ────────────────────────────────────────
+function render() {
+  if (screen==='home')        return sHome();
+  if (screen==='admin-setup') return sAdminSetup();
+  if (screen==='admin-login') return sAdminLogin();
+  if (screen==='admin')       return sAdmin();
+  if (screen==='voter-login') return sVoterLogin();
+  if (screen==='voter')       return sVoter();
+  return '';
+}
+
+// ── 홈 ──────────────────────────────────────────────
+function sHome() {
+  // 저장된 투표자 있으면 배너 표시
+  const saved = loadSavedVoter();
+  const savedBanner = saved ? `
+    <div class="voter-saved-banner" onclick="resumeVoter()">
+      <div class="icon">✅</div>
+      <div class="voter-saved-info">
+        <div class="voter-saved-name">${saved.name}님 — 터치하여 바로 입장</div>
+        <div class="voter-saved-sub">인증이 유지되고 있습니다</div>
+      </div>
+      <button class="btn-sm btn btn-gray" style="flex-shrink:0;font-size:12px;" onclick="event.stopPropagation();logoutVoter()">로그아웃</button>
+    </div>` : '';
+
+  return `<div class="home-title">
+    <h1>🗳 투표 시스템</h1>
+    <p>모드를 선택하세요</p>
+  </div>
+  ${savedBanner}
+  <div class="home-grid">
+    <div class="hcard" onclick="go('admin-entry')">
+      <div class="hcard-icon">🛠</div>
+      <div class="hcard-title">운영자</div>
+      <div class="hcard-desc">안건·참여자<br>관리 및 결과</div>
+    </div>
+    <div class="hcard" onclick="go('voter-login')">
+      <div class="hcard-icon">🗳</div>
+      <div class="hcard-title">투표 참여</div>
+      <div class="hcard-desc">본인 확인 후<br>투표 진행</div>
+    </div>
+  </div>`;
+}
+
+function sAdminSetup() {
+  return nav('비밀번호 설정','home')+`<div class="card">
+    <div class="sec">운영자 비밀번호 설정</div>
+    <input type="password" id="pw1" placeholder="비밀번호">
+    <input type="password" id="pw2" placeholder="비밀번호 확인">
+    <div id="setup-msg"></div>
+    <button class="btn btn-blue" onclick="doSetup()">설정 후 입장</button>
+  </div>`;
+}
+
+function sAdminLogin() {
+  return nav('운영자 로그인','home')+`<div class="card">
+    <div class="sec">비밀번호 입력</div>
+    <input type="password" id="adminPwIn" placeholder="비밀번호">
+    <div id="login-msg"></div>
+    <button class="btn btn-blue" onclick="doAdminLogin()">입장</button>
+  </div>`;
+}
+
+function sAdmin() {
+  const tabs=[['agenda','안건'],['participants','참여자'],['results','결과'],['settings','설정']];
+  const tabbar=`<div class="tabbar">${tabs.map(([t,l])=>`<button class="tab ${adminTab===t?'on':''}" onclick="setATab('${t}')">${l}</button>`).join('')}</div>`;
+  let body='';
+  if (adminTab==='agenda')           body=tabAgenda();
+  else if (adminTab==='participants') body=tabParticipants();
+  else if (adminTab==='results')     body=tabResults();
+  else if (adminTab==='settings')    body=tabSettings();
+  return nav('운영자 모드','home','운영자','nb-blue')+tabbar+syncBar()+body;
+}
+
+// ── 탭: 안건 ─────────────────────────────────────────
+function tabAgenda() {
+  const aArr=toArr(S.agendas);
+  const ea=editId?aArr.find(x=>x._key===editId):null;
+  const editForm=ea?`<div class="card" style="border-color:#378ADD;">
+    <div class="sec">안건 수정 중</div>
+    <textarea id="editTitle" rows="2">${ea.title}</textarea>
+    ${ea.type==='opt'?`<div class="sec" style="margin-top:0;">선택 항목 수정</div>
+      ${(ea.opts||[]).map((o,i)=>`<input type="text" id="editOpt${i+1}" value="${o}" placeholder="항목 ${i+1}">`).join('')}`:''}
+    <div class="btn-row">
+      <button class="btn btn-blue" onclick="saveEdit()">저장</button>
+      <button class="btn btn-gray" onclick="cancelEdit()">취소</button>
+    </div>
+  </div>`:`<div class="card">
+    <div class="sec">안건 등록</div>
+    <textarea id="agendaIn" placeholder="안건 내용 입력" rows="2"></textarea>
+    <div class="type-row">
+      <div class="ttype ${voteType==='yn'?'on':''}" onclick="setVType('yn')">찬반 투표</div>
+      <div class="ttype ${voteType==='opt'?'on':''}" onclick="setVType('opt')">선택형 (4항목)</div>
+    </div>
+    ${voteType==='yn'?`<div class="sec">가결 조건</div>
+    <div class="cond-row">
+      <div class="cond-btn ${newCond==='majority'?'on':''}" onclick="setNewCond('majority')">과반수<br>(50% 이상)</div>
+      <div class="cond-btn ${newCond==='two-thirds'?'on':''}" onclick="setNewCond('two-thirds')">2/3 이상<br>(67% 이상)</div>
+    </div>`:''}
+    ${voteType==='opt'?`<div class="sec">선택 항목 4개</div>
+      ${[1,2,3,4].map(i=>`<input type="text" id="opt${i}" placeholder="항목 ${i}">`).join('')}`:''}
+    <button class="btn btn-blue" onclick="addAgenda()">안건 추가 (초안)</button>
+  </div>`;
+
+  const fds=[['all','전체'],['yn','찬반'],['opt','선택형'],['voted','투표있음'],['notVoted','미투표']];
+  const chips=fds.map(([v,l])=>`<span class="chip ${filtA===v?'on':''}" onclick="setFiltA('${v}')">${l}</span>`).join('');
+  const filtered=applyFilter(aArr,srchA,filtA,false);
+
+  const list=filtered.length?filtered.map((a,i)=>{
+    const t=tally(a);
+    const canEdit=a.status==='draft'||a.status==='revote';
+    let actions='';
+    if (canEdit) actions=`<div class="btn-row" style="margin-top:8px;">
+      <button class="btn btn-sm btn-blue" onclick="startEdit('${a._key}')">수정</button>
+      <button class="btn btn-sm btn-green" onclick="confirmAgenda('${a._key}')">확정</button>
+      <button class="del" style="margin-left:auto;" onclick="delAgenda('${a._key}')">×</button>
+    </div>`;
+    else if (a.status==='open') actions=`<div class="btn-row" style="margin-top:8px;">
+      <button class="btn btn-sm btn-amber" onclick="closeVote('${a._key}')">투표 마감</button>
+    </div>`;
+    else if (a.status==='closed') {
+      const vd=verdict(a,t);
+      actions=`<div class="btn-row" style="margin-top:8px;">
+        ${vd&&!vd.pass?`<button class="btn btn-sm btn-purple" onclick="startRevote('${a._key}')">재투표</button>`:''}
+        <button class="btn btn-sm btn-gray" onclick="archiveAgenda('${a._key}')">보관</button>
+      </div>`;
+    }
+    return `<div class="li"><div class="av av-b">${i+1}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="it">${hl(a.title,srchA)}</div>
+        <div class="ibadge-row">
+          ${sBadge(a)}
+          ${a.type==='yn'?`<span class="badge bpurp">${a.condition==='two-thirds'?'2/3 가결':'과반 가결'}</span>`:'<span class="badge bb">선택형</span>'}
+          ${t.total>0?`<span class="badge bgr">투표 ${t.total}</span>`:''}
+          ${a.revoteCount?`<span class="round-badge">재투표 ${a.revoteCount}회</span>`:''}
+        </div>${actions}
+      </div>
+    </div>`;
+  }).join(''):`<div class="empty">${srchA?`"${srchA}" 없음`:'안건이 없습니다'}</div>`;
+
+  return editForm+`<div class="card">
+    <div class="sec">안건 검색</div>
+    <div class="sw"><span class="si">🔍</span>
+      <input type="search" id="srchAIn" placeholder="안건 검색..." value="${srchA}" oninput="setSrchA(this.value)" style="padding-left:42px;margin-bottom:0;">
+      ${srchA?`<button class="sc" onclick="setSrchA('')">×</button>`:''}
+    </div>
+    <div class="chips" style="margin-top:10px;">${chips}</div>
+    ${(srchA||filtA!=='all')?`<div class="ri">전체 <strong>${aArr.length}</strong>건 중 <strong>${filtered.length}</strong>건</div>`:''}
+    <div class="list">${list}</div>
+  </div>`;
+}
+
+// ── 탭: 참여자 ───────────────────────────────────────
+function tabParticipants() {
+  const pArr=toArr(S.participants);
+  const list=pArr.length?pArr.map(p=>{
+    const vc=Object.keys(S.agendas||{}).filter(aid=>acted(aid,p._key)).length;
+    return `<div class="li"><div class="av av-t">${ini(p.name)}</div>
+      <div style="flex:1;min-width:0;">
+        <div class="it">${p.name}</div>
+        <div class="isub">${p.phone} · ${p.birth}</div>
+      </div>
+      ${vc>0?`<span class="badge bb">${vc}건</span>`:'<span class="badge bg">미참여</span>'}
+      <button class="del" onclick="delP('${p._key}')">×</button>
+    </div>`;
+  }).join(''):'<div class="empty">등록된 참여자가 없습니다</div>';
+  return `<div class="card">
+    <div class="sec">참여자 등록</div>
+    <input type="text" id="pName" placeholder="이름">
+    <input type="tel" id="pPhone" placeholder="휴대폰 번호 (예: 01012345678)">
+    <input type="text" id="pBirth" placeholder="생년월일 (예: 19900101)" inputmode="numeric">
+    <div id="p-msg"></div>
+    <button class="btn btn-blue" onclick="addP()">참여자 추가</button>
+    <div class="divider"></div>
+    <div class="sec">참여자 목록 (${pArr.length}명)</div>
+    <div class="list">${list}</div>
+  </div>`;
+}
+
+// ── 탭: 결과 ─────────────────────────────────────────
+function tabResults() {
+  const colors=['#534AB7','#1D9E75','#BA7517','#D85A30'];
+  const fds=[['all','전체'],['yn','찬반'],['opt','선택형'],['voted','투표있음'],['notVoted','미투표']];
+  const aArr=toArr(S.agendas);
+  const arcArr=toArr(S.archived).sort((a,b)=>(b.archivedAt||'').localeCompare(a.archivedAt||''));
+  const chipsA=fds.map(([v,l])=>`<span class="chip ${filtA===v?'on':''}" onclick="setFiltA('${v}')">${l}</span>`).join('');
+  const fA=applyFilter(aArr,srchA,filtA,false);
+  const chipsB=fds.map(([v,l])=>`<span class="chip ${filtB===v?'on':''}" onclick="setFiltB('${v}')">${l}</span>`).join('');
+  const fB=applyFilter(arcArr,srchB,filtB,true);
+  return `<div class="card">
+    <div class="sec">활성 안건 검색</div>
+    <div class="sw"><span class="si">🔍</span>
+      <input type="search" id="srchAIn" placeholder="안건 검색..." value="${srchA}" oninput="setSrchA(this.value)" style="padding-left:42px;margin-bottom:0;">
+      ${srchA?`<button class="sc" onclick="setSrchA('')">×</button>`:''}
+    </div>
+    <div class="chips" style="margin-top:10px;">${chipsA}</div>
+    ${(srchA||filtA!=='all')?`<div class="ri">전체 <strong>${aArr.length}</strong>건 중 <strong>${fA.length}</strong>건</div>`:''}
+  </div>
+  ${fA.length?fA.map(a=>rCard(a,tally(a),colors,false)).join(''):`<div class="card"><div class="empty">${srchA?`"${srchA}" 없음`:'활성 안건 없음'}</div></div>`}
+  <div class="card" style="border-color:#EF9F27;">
+    <div class="sec">📦 보관함 검색</div>
+    <div class="sw"><span class="si">🔍</span>
+      <input type="search" id="srchBIn" placeholder="보관 안건 검색..." value="${srchB}" oninput="setSrchB(this.value)" style="padding-left:42px;margin-bottom:0;">
+      ${srchB?`<button class="sc" onclick="setSrchB('')">×</button>`:''}
+    </div>
+    <div class="chips" style="margin-top:10px;">${chipsB}</div>
+    ${(srchB||filtB!=='all')?`<div class="ri">전체 <strong>${arcArr.length}</strong>건 중 <strong>${fB.length}</strong>건</div>`:''}
+  </div>
+  ${fB.length?fB.map(a=>rCard(a,tallyArc(a),colors,true)).join(''):`<div class="arc-card"><div class="empty">${srchB?`"${srchB}" 없음`:arcArr.length===0?'보관 안건 없음':'필터 결과 없음'}</div></div>`}`;
+}
+
+function rCard(a,t,colors,isArc) {
+  const srch=isArc?srchB:srchA, pArr=toArr(S.participants);
+  const arcDate=isArc&&a.archivedAt?`<div style="font-size:11px;color:#888;margin-top:3px;">보관일: ${a.archivedAt}</div>`:'';
+  const revR=a.revoteCount?`<span class="round-badge" style="margin-left:4px;">재투표 ${a.revoteCount}회차</span>`:'';
+  let vBox='';
+  if (a.type==='yn'&&(a.status==='closed'||isArc)) {
+    const vd=verdict(a,t);
+    if (vd&&t.total>0) vBox=`<div class="verdict-box ${vd.pass?'verdict-pass':'verdict-fail'}">
+      <div class="verdict-title" style="color:${vd.pass?'#085041':'#791F1F'}">${vd.pass?'✅ 가결':'❌ 부결'}</div>
+      <div class="verdict-sub">찬성율 ${Math.round(vd.ratio*100)}% (${vd.label} 필요)</div>
+    </div>`;
+  }
+  let bars='';
+  if (a.type==='yn') {
+    const th=a.condition==='two-thirds'?67:50;
+    bars=`<div class="bar"><div class="bar-hd"><span>찬성</span><span>${t.yes}표 (${pct(t.yes,t.total)}%)</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct(t.yes,t.total)}%;background:#1D9E75;"></div>
+      <div class="bar-threshold" style="left:${th}%;"></div></div></div>
+      <div class="bar"><div class="bar-hd"><span>반대</span><span>${t.no}표 (${pct(t.no,t.total)}%)</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct(t.no,t.total)}%;background:#E24B4A;"></div></div></div>
+      <div class="stats">
+        <div class="stat"><div class="stat-v" style="color:#1D9E75">${t.yes}</div><div class="stat-l">찬성</div></div>
+        <div class="stat"><div class="stat-v" style="color:#E24B4A">${t.no}</div><div class="stat-l">반대</div></div>
+        <div class="stat"><div class="stat-v">${t.absCount}</div><div class="stat-l">불참</div></div>
+        <div class="stat"><div class="stat-v">${pArr.length-t.total-t.absCount}</div><div class="stat-l">미투표</div></div>
+      </div>`;
+  } else {
+    bars=(t.counts||[]).map((c,ci)=>`<div class="bar"><div class="bar-hd"><span>${hl((a.opts||[])[ci],srch)}</span><span>${c}표 (${pct(c,t.total)}%)</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct(c,t.total)}%;background:${colors[ci]};"></div></div></div>`).join('')+
+    `<div class="stats">
+      <div class="stat"><div class="stat-v">${t.total}</div><div class="stat-l">총 투표</div></div>
+      <div class="stat"><div class="stat-v">${t.absCount}</div><div class="stat-l">불참</div></div>
+      <div class="stat"><div class="stat-v">${pArr.length-t.total-t.absCount}</div><div class="stat-l">미투표</div></div>
+    </div>`;
+  }
+  let det='';
+  if (isArc) {
+    const isO=detailId===a._key;
+    const sv=a.savedVotes||{}, sa=a.savedAbstains||{};
+    const rows=pArr.map(p=>{
+      const v=sv[p._key],ab=sa[p._key];
+      let res='<span class="badge bg">미투표</span>';
+      if (ab) res='<span class="badge bg">불참</span>';
+      else if (v!==undefined) res=a.type==='yn'?`<span class="badge ${v==='yes'?'bgr':'brr'}">${v==='yes'?'찬성':'반대'}</span>`:`<span class="badge bpurp">${(a.opts||[])[v]||''}</span>`;
+      return `<tr><td>${p.name}</td><td style="text-align:right;">${res}</td></tr>`;
+    }).join('');
+    det=`<div class="divider"></div>
+      <button class="btn btn-gray" style="font-size:14px;padding:12px;" onclick="toggleDetail('${a._key}')">
+        ${isO?'▲ 내역 닫기':'▼ 참여자별 투표 내역'}
+      </button>
+      ${isO?`<table class="voter-table"><thead><tr><th>참여자</th><th style="text-align:right;">결과</th></tr></thead><tbody>${rows}</tbody></table>`:''}`;
+  }
+  return `<div class="${isArc?'arc-card':'card'}">
+    <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;">
+      <div class="av ${isArc?'av-arc':'av-b'}">📋</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:15px;font-weight:600;">${hl(a.title,srch)}${revR}</div>
+        ${arcDate}
+        <div class="ibadge-row" style="margin-top:5px;">
+          ${isArc?'<span class="badge barc">보관</span>':sBadge(a)}
+          ${a.type==='yn'?`<span class="badge bpurp">${a.condition==='two-thirds'?'2/3 가결':'과반 가결'}</span>`:'<span class="badge bb">선택형</span>'}
+        </div>
+      </div>
+    </div>
+    ${vBox}${bars}${det}
+  </div>`;
+}
+
+// ── 탭: 설정 ─────────────────────────────────────────
+function tabSettings() {
+  return `<div class="card">
+    <div class="sec">비밀번호 변경</div>
+    <input type="password" id="np1" placeholder="새 비밀번호">
+    <input type="password" id="np2" placeholder="새 비밀번호 확인">
+    <div id="pw-msg"></div>
+    <button class="btn btn-blue" onclick="changePw()">비밀번호 변경</button>
+  </div>
+  <div class="card">
+    <div class="sec">관리권 양도</div>
+    <div class="warn">양도 후 비밀번호가 초기화됩니다.</div>
+    <button class="btn btn-red" onclick="transferAdmin()">관리권 양도 (비밀번호 초기화)</button>
+  </div>
+  <button class="btn btn-ghost" onclick="go('home')">로그아웃</button>`;
+}
+
+// ── 투표자 로그인 ────────────────────────────────────
+function sVoterLogin() {
+  const saved=loadSavedVoter();
+  const savedBanner=saved?`<div class="voter-saved-banner" onclick="resumeVoter()" style="cursor:pointer;">
+    <div class="icon">✅</div>
+    <div class="voter-saved-info">
+      <div class="voter-saved-name">${saved.name}님 — 터치하여 바로 입장</div>
+      <div class="voter-saved-sub">이전 인증이 저장되어 있습니다</div>
+    </div>
+  </div>`:
+  `<div class="info">이름, 휴대폰 번호, 생년월일로 본인 확인을 합니다.<br>인증 후 이 기기에서는 자동 로그인됩니다.</div>`;
+  return nav('투표 참여','home')+`<div class="card">
+    <div class="sec">본인 확인</div>
+    ${savedBanner}
+    ${!saved?`<input type="text" id="vName" placeholder="이름">
+    <input type="tel" id="vPhone" placeholder="휴대폰 번호">
+    <input type="text" id="vBirth" placeholder="생년월일 (예: 19900101)" inputmode="numeric">
+    <div id="voter-msg"></div>
+    <button class="btn btn-green" onclick="doVoterLogin()">본인 확인 후 입장</button>`:''}
+    ${saved?`<button class="btn btn-gray" style="margin-top:8px;" onclick="logoutVoter()">다른 계정으로 로그인</button>`:''}
+  </div>`;
+}
+
+// ── 투표자 메인 ──────────────────────────────────────
+function sVoter() {
+  const openA=toArr(S.agendas).filter(a=>a.status==='open');
+  const agList=openA.length?openA.map((a,i)=>{
+    const myV=(S.votes[a._key]||{})[voter._key];
+    const myAb=(S.abstains[a._key]||{})[voter._key];
+    let badge='<span class="badge bg">미투표</span>';
+    if (myAb) badge='<span class="badge bg">불참</span>';
+    else if (myV!==undefined) badge=a.type==='yn'?`<span class="badge ${myV==='yes'?'bgr':'brr'}">${myV==='yes'?'찬성':'반대'}</span>`:`<span class="badge bpurp">항목${myV+1}</span>`;
+    return `<div class="li click ${a._key===selAId?'sel':''}" onclick="selA('${a._key}')">
+      <div class="av av-b">${i+1}</div>
+      <div style="flex:1;min-width:0;">
+        <span class="it">${a.title}</span>
+        <div class="ibadge-row">${badge}
+          ${a.type==='yn'?`<span class="badge bpurp">${a.condition==='two-thirds'?'2/3 가결':'과반 가결'}</span>`:''}
+          ${a.revoteCount?`<span class="round-badge">재투표 ${a.revoteCount}회차</span>`:''}
+        </div>
+      </div>
+    </div>`;
+  }).join(''):'<div class="empty">진행 중인 투표가 없습니다</div>';
+
+  let vPanel='';
+  if (selAId) {
+    const a=toArr(S.agendas).find(x=>x._key===selAId&&x.status==='open');
+    if (a) {
+      const myV=(S.votes[a._key]||{})[voter._key];
+      const myAb=(S.abstains[a._key]||{})[voter._key];
+      const isA=acted(a._key,voter._key);
+      const t=tally(a);
+      const colors=['#534AB7','#1D9E75','#BA7517','#D85A30'];
+      let ctrl='';
+      if (isA) {
+        let msg=myAb?'투표 불참 처리':a.type==='yn'?`<strong>${myV==='yes'?'찬성':'반대'}</strong> 투표 완료`:`<strong>${(a.opts||[])[myV]}</strong> 선택 완료`;
+        ctrl=`<div class="ok">${msg} — 재투표 불가</div>`;
+      } else if (a.type==='yn') {
+        ctrl=`<div class="vote-grid">
+          <button class="vbtn vbtn-yes" onclick="castVote('yes')">찬성</button>
+          <button class="vbtn vbtn-no" onclick="castVote('no')">반대</button>
+        </div><button class="btn btn-gray" onclick="castAbstain()">투표 불참</button>`;
+      } else {
+        ctrl=`<div class="opt-list">${(a.opts||[]).map((o,i)=>
+          `<button class="obtn" style="border-left:3px solid ${colors[i]};" onclick="castVote(${i})">${i+1}. ${o}</button>`
+        ).join('')}</div><button class="btn btn-gray" onclick="castAbstain()">투표 불참</button>`;
+      }
+      let bars=a.type==='yn'?
+        `<div class="bar"><div class="bar-hd"><span>찬성</span><span>${t.yes}표 · ${pct(t.yes,t.total)}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct(t.yes,t.total)}%;background:#1D9E75;"></div></div></div>
+         <div class="bar"><div class="bar-hd"><span>반대</span><span>${t.no}표 · ${pct(t.no,t.total)}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct(t.no,t.total)}%;background:#E24B4A;"></div></div></div>`:
+        (t.counts||[]).map((c,ci)=>`<div class="bar"><div class="bar-hd"><span>${(a.opts||[])[ci]}</span><span>${c}표 · ${pct(c,t.total)}%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct(c,t.total)}%;background:${colors[ci]};"></div></div></div>`).join('');
+      vPanel=`<div class="card">
+        <div style="font-size:16px;font-weight:600;margin-bottom:4px;">${a.title}</div>
+        <div style="font-size:13px;color:#888;margin-bottom:14px;">${toArr(S.participants).length}명 중 ${t.total+t.absCount}명 참여</div>
+        ${ctrl}<div class="divider"></div>${bars}
+      </div>`;
+    }
+  }
+  return nav(`${voter.name}님`,'home','투표자','nb-green')+syncBar()+
+    `<div class="card"><div class="sec">투표 진행 중인 안건</div><div class="list">${agList}</div></div>`+vPanel+
+    `<button class="btn btn-ghost" onclick="logoutVoter()">로그아웃</button>`;
+}
+
+function nav(title,back,bt='',bc='') {
+  return `<div class="nav">
+    <button class="nav-back" onclick="go('${back}')">← 뒤로</button>
+    <span class="nav-title">${title}</span>
+    ${bt?`<span class="nav-badge ${bc}">${bt}</span>`:''}
+  </div>`;
+}
+
+// ── 화면 전환 ────────────────────────────────────────
+window.go = s => {
+  if (s==='admin-entry') s=S.adminPw===''?'admin-setup':'admin-login';
+  if (s==='home') { adminIn=false; selAId=null; }
+  if (s==='voter-login') {
+    // 저장된 투표자 있으면 바로 voter 화면으로
+    const saved=loadSavedVoter();
+    if (saved) { const p=toArr(S.participants).find(x=>x._key===saved._key); if(p){voter=p;s='voter';} }
+  }
+  screen=s; window.scrollTo(0,0); R();
+};
+
+// 저장된 인증으로 바로 입장
+window.resumeVoter = () => {
+  const saved=loadSavedVoter();
+  if (!saved) return;
+  const p=toArr(S.participants).find(x=>x._key===saved._key&&x.phone===saved.phone);
+  if (p) { voter=p; screen='voter'; R(); }
+  else { clearSavedVoter(); R(); }
+};
+
+// 투표자 로그아웃 (인증 정보 삭제)
+window.logoutVoter = () => {
+  clearSavedVoter();
+  voter=null; selAId=null; screen='home'; R();
+};
+
+// ── Firebase 데이터 함수 ─────────────────────────────
+window.addAgenda = async () => {
+  const el=$('agendaIn'); const title=el?el.value.trim():'';
+  if (!title) return;
+  let opts=null;
+  if (voteType==='opt') {
+    opts=[1,2,3,4].map(i=>$('opt'+i).value.trim());
+    if (opts.some(o=>!o)){alert('선택 항목 4개를 모두 입력하세요.');return;}
+  }
+  await set(push(D.agendas()),{title,type:voteType,opts:opts||null,status:'draft',condition:newCond,revoteCount:0,createdAt:nowStr()});
+  R();
+};
+window.startEdit  = k=>{editId=k;R();};
+window.cancelEdit = ()=>{editId=null;R();};
+window.saveEdit   = async()=>{
+  const a=toArr(S.agendas).find(x=>x._key===editId); if(!a)return;
+  const t=$('editTitle'); const nt=t?t.value.trim():''; if(!nt){alert('내용을 입력하세요.');return;}
+  const upd={title:nt};
+  if(a.type==='opt'){const o=[1,2,3,4].map(i=>{const e=$('editOpt'+i);return e?e.value.trim():'';});if(o.some(x=>!x)){alert('항목 4개 모두 입력하세요.');return;}upd.opts=o;}
+  await update(D.agenda(editId),upd); editId=null; R();
+};
+window.confirmAgenda = async k=>{
+  const a=toArr(S.agendas).find(x=>x._key===k); if(!a)return;
+  if(!confirm(`"${a.title}"\n\n확정하고 투표를 시작하시겠습니까?\n가결 조건: ${a.condition==='two-thirds'?'2/3 이상':'과반수(50%) 이상'}`))return;
+  await update(D.agenda(k),{status:'open'});
+};
+window.closeVote  = async k=>{if(!confirm('투표를 마감하시겠습니까?'))return;await update(D.agenda(k),{status:'closed'});};
+window.startRevote= async k=>{
+  if(!confirm('재투표를 진행하면 기존 결과가 초기화됩니다.'))return;
+  const a=toArr(S.agendas).find(x=>x._key===k); if(!a)return;
+  await update(D.agenda(k),{status:'revote',revoteCount:(a.revoteCount||0)+1});
+  await remove(D.aVotes(k)); await remove(D.aAbs(k));
+};
+window.archiveAgenda=async k=>{
+  const a=toArr(S.agendas).find(x=>x._key===k); if(!a)return;
+  await set(push(D.archived()),{...a,savedVotes:S.votes[k]||{},savedAbstains:S.abstains[k]||{},archivedAt:nowStr()});
+  await remove(D.agenda(k)); await remove(D.aVotes(k)); await remove(D.aAbs(k));
+  if(selAId===k)selAId=null;
+};
+window.delAgenda  = async k=>{
+  if(!confirm('안건과 투표 결과가 모두 삭제됩니다.\n보관하려면 [보관] 버튼을 이용하세요.'))return;
+  await remove(D.agenda(k)); await remove(D.aVotes(k)); await remove(D.aAbs(k));
+  if(selAId===k)selAId=null; if(editId===k)editId=null;
+};
+window.addP = async()=>{
+  const n=$('pName').value.trim(),ph=$('pPhone').value.trim(),b=$('pBirth').value.trim(),el=$('p-msg');
+  if(!n||!ph||!b){el.innerHTML='<div class="err">모든 항목을 입력하세요.</div>';return;}
+  if(toArr(S.participants).find(p=>p.phone===ph)){el.innerHTML='<div class="err">이미 등록된 번호입니다.</div>';return;}
+  el.innerHTML=''; await set(push(D.parts()),{name:n,phone:ph,birth:b});
+};
+window.delP = async k=>{ await remove(D.part(k)); };
+window.doSetup = async()=>{
+  const p1=$('pw1').value,p2=$('pw2').value,el=$('setup-msg');
+  if(!p1){el.innerHTML='<div class="err">비밀번호를 입력하세요.</div>';return;}
+  if(p1!==p2){el.innerHTML='<div class="err">비밀번호가 일치하지 않습니다.</div>';return;}
+  await set(D.adminPw(),p1); adminIn=true; screen='admin'; R();
+};
+window.doAdminLogin=()=>{
+  if($('adminPwIn').value===S.adminPw){adminIn=true;screen='admin';R();}
+  else $('login-msg').innerHTML='<div class="err">비밀번호가 올바르지 않습니다.</div>';
+};
+window.doVoterLogin=()=>{
+  const n=$('vName').value.trim(),ph=$('vPhone').value.trim(),b=$('vBirth').value.trim(),el=$('voter-msg');
+  if(!n||!ph||!b){el.innerHTML='<div class="err">모든 항목을 입력하세요.</div>';return;}
+  const p=toArr(S.participants).find(x=>x.name===n&&x.phone===ph&&x.birth===b);
+  if(!p){el.innerHTML='<div class="err">등록된 정보와 일치하지 않습니다.</div>';return;}
+  voter=p;
+  saveVoter(p);   // ← localStorage에 인증 정보 저장
+  screen='voter'; R();
+};
+window.changePw=async()=>{
+  const p1=$('np1').value,p2=$('np2').value,el=$('pw-msg');
+  if(!p1){el.innerHTML='<div class="err">새 비밀번호를 입력하세요.</div>';return;}
+  if(p1!==p2){el.innerHTML='<div class="err">비밀번호가 일치하지 않습니다.</div>';return;}
+  await set(D.adminPw(),p1); el.innerHTML='<div class="ok">변경되었습니다.</div>';
+};
+window.transferAdmin=async()=>{
+  if(!confirm('관리권을 양도하면 비밀번호가 초기화됩니다.'))return;
+  await set(D.adminPw(),''); screen='home'; adminIn=false; R();
+};
+window.selA=id=>{selAId=id;R();};
+window.castVote=async val=>{
+  if(!voter||!selAId||acted(selAId,voter._key))return;
+  const a=toArr(S.agendas).find(x=>x._key===selAId); if(!a||a.status!=='open')return;
+  await set(D.vote(selAId,voter._key),val);
+};
+window.castAbstain=async()=>{
+  if(!voter||!selAId||acted(selAId,voter._key))return;
+  const a=toArr(S.agendas).find(x=>x._key===selAId); if(!a||a.status!=='open')return;
+  await set(D.abstain(selAId,voter._key),true);
+};
+window.toggleDetail=k=>{detailId=detailId===k?null:k;R();};
+window.setSrchA=v=>{srchA=v;R();};
+window.setSrchB=v=>{srchB=v;R();};
+window.setFiltA=f=>{filtA=f;R();};
+window.setFiltB=f=>{filtB=f;R();};
+window.setATab =t=>{adminTab=t;R();};
+window.setVType=t=>{voteType=t;R();};
+window.setNewCond=c=>{newCond=c;R();};
+
+function bind(){
+  const b=(id,fn)=>{const e=$(id);if(e)e.addEventListener('keydown',ev=>{if(ev.key==='Enter')fn();});};
+  b('pw1',window.doSetup);b('pw2',window.doSetup);
+  b('adminPwIn',window.doAdminLogin);
+  b('pBirth',window.addP);
+  b('vBirth',window.doVoterLogin);
+}
+
+// ── PWA 설치 프롬프트 ────────────────────────────────
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault(); deferredPrompt=e;
+  document.getElementById('install-banner').style.display='block';
+});
+window.installApp=async()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  const r=await deferredPrompt.userChoice;
+  deferredPrompt=null;
+  document.getElementById('install-banner').style.display='none';
+};
+window.dismissInstall=()=>{
+  document.getElementById('install-banner').style.display='none';
+};
+
+// ── 앱 시작 ──────────────────────────────────────────
+initListeners();
+
+// 저장된 투표자 자동 복원
+const savedV = loadSavedVoter();
+if (savedV) {
+  // Firebase 데이터 로드 후 검증
+  setTimeout(()=>{
+    const p = toArr(S.participants).find(x=>x._key===savedV._key&&x.phone===savedV.phone);
+    if (p) { voter=p; }
+  }, 2000);
+}
+
+setTimeout(()=>{
+  $('loading').style.display='none';
+  $('app').style.display='block';
+  R();
+}, 1800);
+</script>
+
+<!-- Service Worker 등록 (오프라인 캐시) -->
+<script>
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE = 'vote-app-v1';
+    const URLS = [self.location.href];
+    self.addEventListener('install', e=>{
+      e.waitUntil(caches.open(CACHE).then(c=>c.addAll(URLS)));
+    });
+    self.addEventListener('fetch', e=>{
+      e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));
+    });
+  `;
+  const blob = new Blob([swCode], {type:'application/javascript'});
+  const swURL = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swURL).catch(()=>{});
+}
+</script>
+</body>
+</html>
